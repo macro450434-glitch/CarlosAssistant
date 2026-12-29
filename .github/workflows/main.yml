@@ -1,0 +1,43 @@
+
+name: Carlos APK Builder
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'CarlosAssistant_Source.zip'
+      - '.github/workflows/main.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download project
+        uses: actions/checkout@v4
+
+      - name: Extract Carlos ZIP
+        run: |
+          unzip CarlosAssistant_Source.zip -d extracted
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build APK
+        run: |
+          cd extracted/CarlosAssistant
+          gradle assembleDebug
+
+      - name: Upload Carlos APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Carlos-APK
+          path: extracted/CarlosAssistant/app/build/outputs/apk/debug/app-debug.apk
